@@ -13,6 +13,12 @@
     { name: 'Taurus', nickname: 'the Bull' },
     { name: 'Leo', nickname: 'the Lion' },
   ];
+
+  const screens = [
+    { image: '/screens/home.jpg', text: 'Pick a photo of the night sky' },
+    { image: '/screens/result.jpg', text: 'The constellation is drawn and every star gets its name' },
+    { image: '/screens/star.jpg', text: 'Tap a star to open its card' },
+  ];
 </script>
 
 <header>
@@ -46,6 +52,16 @@
       </p>
     </li>
   </ol>
+
+  <h2>The app</h2>
+  <ul class="screens">
+    {#each screens as screen}
+      <li>
+        <img src={screen.image} alt={screen.text} />
+        <p class="soft">{screen.text}</p>
+      </li>
+    {/each}
+  </ul>
 
   <h2>The 12 constellations it knows</h2>
   <p class="soft">
@@ -99,6 +115,28 @@
 
   .steps p {
     margin: 6px 0 0;
+  }
+
+  .screens {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 240px));
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .screens img {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    border: 6px solid var(--night-light);
+    border-radius: 28px;
+  }
+
+  .screens p {
+    margin: 10px 4px 0;
+    text-align: center;
   }
 
   .constellations {
