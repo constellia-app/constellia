@@ -107,6 +107,11 @@
   </ul>
 </main>
 
+<footer>
+  <p class="soft">Made by Mikail, Hugo, Kylian and Gatien, for a student project (SAE 501).</p>
+  <a href="https://github.com/constellia-app/constellia">The code on GitHub</a>
+</footer>
+
 <style>
   header {
     max-width: 900px;
@@ -169,6 +174,21 @@
   .screens p {
     margin: 10px 4px 0;
     text-align: center;
+  }
+
+  footer {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+    border-top: 1px solid var(--night-light);
+  }
+
+  footer p {
+    margin: 0 0 6px;
+  }
+
+  footer a {
+    color: white;
   }
 
   .compare {
