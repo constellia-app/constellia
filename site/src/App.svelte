@@ -19,6 +19,14 @@
     { image: '/screens/result.jpg', text: 'The constellation is drawn and every star gets its name' },
     { image: '/screens/star.jpg', text: 'Tap a star to open its card' },
   ];
+
+  const tips = [
+    { title: 'The whole constellation', text: 'Frame one of the 12 constellations in full. Half a constellation is not enough.' },
+    { title: 'The main lens', text: 'Use the ×1 lens of the phone. With the zoom or the ultra wide lens, the constellations are too big or too small.' },
+    { title: 'A still phone', text: 'Put the phone on a tripod or lean it on something, so that the stars stay sharp points.' },
+    { title: 'No lights in the frame', text: 'Street lights and lit windows can be taken for stars. A clear sky works best, a cloud is enough to hide a constellation.' },
+    { title: 'The original photo', text: 'Pick the photo itself, not a copy sent through a messaging app, which compresses it.' },
+  ];
 </script>
 
 <header>
@@ -76,6 +84,16 @@
       </li>
     {/each}
   </ul>
+
+  <h2>Tips for a good photo</h2>
+  <ul class="tips">
+    {#each tips as tip}
+      <li>
+        <strong>{tip.title}</strong>
+        <p class="soft">{tip.text}</p>
+      </li>
+    {/each}
+  </ul>
 </main>
 
 <style>
@@ -99,7 +117,8 @@
     border-radius: 24px;
   }
 
-  .steps {
+  .steps,
+  .tips {
     list-style: none;
     padding: 0;
     display: grid;
@@ -107,13 +126,15 @@
     gap: 12px;
   }
 
-  .steps li {
+  .steps li,
+  .tips li {
     background: var(--night-light);
     border-radius: 24px;
     padding: 20px;
   }
 
-  .steps p {
+  .steps p,
+  .tips p {
     margin: 6px 0 0;
   }
 
