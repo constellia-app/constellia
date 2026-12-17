@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'analysis.dart';
+import 'analysis_times.dart';
 import 'annotated_photo.dart';
 import 'share_photo.dart';
 import 'star_table.dart';
@@ -82,6 +83,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   label: const Text('Partager'),
                 ),
                 if (analysis.stars.isNotEmpty) PhotoStars(analysis),
+                if (analysis.durations.isNotEmpty) AnalysisTimes(analysis.durations),
               ],
               const SizedBox(height: 16),
               FilledButton.icon(

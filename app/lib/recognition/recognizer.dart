@@ -37,9 +37,19 @@ class Recognizer {
   }
 
   Future<Analysis> analyse(Uint8List photo) async {
+    final clock = Stopwatch()..start();
+    final durations = <String, int>{};
+    void stepDone(String step) {
+      durations[step] = clock.elapsedMilliseconds;
+      clock.reset();
+    }
+
     final detection = await compute(detectStars, photo);
+    stepDone('detection');
     final map = mapFromDetection(detection);
+    stepDone('map');
     final boxes = readOutput(await model.run(modelInput(map)), yoloClasses.length);
+    stepDone('yolo');
     final scale = MapScale(detection.width, detection.height);
     return Analysis(
       photo,
@@ -53,6 +63,7 @@ class Recognizer {
       const [],
       const [],
       const [],
+      durations: durations,
     );
   }
 }

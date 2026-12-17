@@ -40,9 +40,10 @@ class Analysis {
   final List<NamedStar> stars;
   final List<NamedStar> computed;
   final List<ConstellationLine> lines;
+  final Map<String, int> durations;
 
   const Analysis(this.photo, this.width, this.height, this.constellations, this.confirmed,
-      this.stars, this.computed, this.lines);
+      this.stars, this.computed, this.lines, {this.durations = const {}});
 
   factory Analysis.fromJson(Map<String, dynamic> json, Uint8List photo) {
     Point<double> point(num x, num y) => Point(x.toDouble(), y.toDouble());
