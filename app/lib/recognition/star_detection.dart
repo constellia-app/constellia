@@ -7,7 +7,7 @@ const maxSide = 1024;
 const peakSide = 9; // a star is the brightest pixel of its 9 x 9 square
 const surroundingSide = 36;
 const minContrast = 15.0;
-const maxStars = 80;
+const maxStars = 25; // with more, the faint false stars hide the constellation from YOLO
 const borderDistance = 6;
 const sameStarDistance = 4;
 

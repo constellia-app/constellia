@@ -74,7 +74,8 @@ class StarDetector:
         # best contrast first
         for i in np.argsort(-contrasts):
             # contrasts are sorted, so all the next ones are too low
-            if contrasts[i] < 15 or len(stars) == 80:
+            # 25 stars at most: with more, the faint false stars hide the constellation from YOLO
+            if contrasts[i] < 15 or len(stars) == 25:
                 break
             x = int(xs[i])
             y = int(ys[i])
