@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 
 import 'analysis.dart';
 import 'home_screen.dart';
+import 'recognition/recognizer.dart';
 import 'result_screen.dart';
 import 'style.dart';
 
@@ -26,19 +27,53 @@ class ConstelliaApp extends StatefulWidget {
 }
 
 class _ConstelliaAppState extends State<ConstelliaApp> {
+  final Future<Recognizer?> _recognizer = Recognizer.load().catchError((_) => null);
   Uint8List? _photo;
   Analysis? _analysis;
+  bool _analysing = false;
 
   Future<void> _pickPhoto() async {
     final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
     if (picked == null) {
       return;
     }
-    final photo = await picked.readAsBytes();
+    await _openPhoto(await picked.readAsBytes());
+  }
+
+  Future<void> _openPhoto(Uint8List photo) async {
     setState(() {
       _photo = photo;
       _analysis = null;
+      _analysing = true;
     });
+    try {
+      final recognizer = await _recognizer;
+      if (recognizer == null) {
+        _tell("La reconnaissance marche seulement dans l'application du téléphone.");
+        return;
+      }
+      final analysis = await recognizer.analyse(photo);
+      if (!mounted || _photo != photo) {
+        return;
+      }
+      if (analysis.constellations.isEmpty) {
+        _tell('Aucune constellation trouvée sur cette photo.');
+        return;
+      }
+      setState(() => _analysis = analysis);
+    } catch (_) {
+      _tell("Impossible d'analyser cette photo.");
+    } finally {
+      if (mounted && _photo == photo) {
+        setState(() => _analysing = false);
+      }
+    }
+  }
+
+  void _tell(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    }
   }
 
   Future<void> _showExample() async {
@@ -47,6 +82,7 @@ class _ConstelliaAppState extends State<ConstelliaApp> {
     setState(() {
       _photo = photo;
       _analysis = Analysis.fromJson(json, photo);
+      _analysing = false;
     });
   }
 
@@ -63,7 +99,11 @@ class _ConstelliaAppState extends State<ConstelliaApp> {
                 : ResultScreen(
                     photo: photo,
                     analysis: _analysis,
-                    back: () => setState(() => _photo = null),
+                    analysing: _analysing,
+                    back: () => setState(() {
+                      _photo = null;
+                      _analysing = false;
+                    }),
                     newPhoto: _pickPhoto,
                   ),
           ),

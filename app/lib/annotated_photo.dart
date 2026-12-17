@@ -11,6 +11,7 @@ const starSize = 44.0;
 const computedOpacity = 0.5;
 const labelHeight = 20.0;
 const touchRadius = 24.0;
+const boxPadding = 6.0;
 
 class AnnotatedPhoto extends StatelessWidget {
   final Analysis analysis;
@@ -23,6 +24,7 @@ class AnnotatedPhoto extends StatelessWidget {
       aspectRatio: analysis.width / analysis.height,
       child: LayoutBuilder(builder: (context, size) {
         final scale = size.maxWidth / analysis.width;
+        final photo = Rect.fromLTWH(0, 0, analysis.width.toDouble(), analysis.height.toDouble());
         return GestureDetector(
           onTapUp: (details) => _openClosestStar(context, details.localPosition, scale),
           child: Stack(
@@ -31,6 +33,9 @@ class AnnotatedPhoto extends StatelessWidget {
               Positioned.fill(child: CustomPaint(painter: LinesPainter(analysis.lines, scale))),
               for (final star in analysis.computed) PlacedStar(star, scale, opacity: computedOpacity),
               for (final star in analysis.stars) PlacedStar(star, scale),
+              for (final constellation in analysis.constellations)
+                if (!analysis.confirmed.contains(constellation.name))
+                  ConstellationBox(constellation, constellation.box.intersect(photo), scale),
               for (final constellation in analysis.constellations)
                 if (analysis.confirmed.contains(constellation.name))
                   Positioned(
@@ -58,6 +63,38 @@ class AnnotatedPhoto extends StatelessWidget {
     if (closest != null) {
       openStarCard(context, closest, seen: analysis.stars.contains(closest));
     }
+  }
+}
+
+class ConstellationBox extends StatelessWidget {
+  final FoundConstellation constellation;
+  final Rect box;
+  final double scale;
+
+  const ConstellationBox(this.constellation, this.box, this.scale, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = (constellation.confidence * 100).round();
+    return Positioned(
+      left: box.left * scale,
+      top: box.top * scale,
+      width: box.width * scale,
+      height: box.height * scale,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border.all(color: lineBlue, width: 1.5),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: Padding(
+            padding: const EdgeInsets.all(boxPadding),
+            child: Text('${frenchName(constellation.name).toUpperCase()}  $percent %', style: constellationNameStyle),
+          ),
+        ),
+      ),
+    );
   }
 }
 
