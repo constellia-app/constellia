@@ -6,10 +6,11 @@ const bannerRatio = 0.8;
 const bannerAlignment = Alignment(-0.61, 0);
 
 class HomeScreen extends StatelessWidget {
+  final VoidCallback? takePhoto;
   final VoidCallback? pickPhoto;
   final VoidCallback? showExample;
 
-  const HomeScreen({super.key, required this.pickPhoto, required this.showExample});
+  const HomeScreen({super.key, required this.takePhoto, required this.pickPhoto, required this.showExample});
 
   @override
   Widget build(BuildContext context) {
@@ -29,12 +30,18 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 32),
               FilledButton.icon(
+                onPressed: takePhoto,
+                icon: const Icon(Icons.photo_camera_outlined),
+                label: const Text('Prendre une photo'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
                 onPressed: pickPhoto,
                 icon: const Icon(Icons.photo_library_outlined),
                 label: const Text('Choisir une photo'),
               ),
-              const SizedBox(height: 12),
-              OutlinedButton(onPressed: showExample, child: const Text('Voir un exemple')),
+              const SizedBox(height: 4),
+              TextButton(onPressed: showExample, child: const Text('Voir un exemple')),
             ],
           ),
         ),

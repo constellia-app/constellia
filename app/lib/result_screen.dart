@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'analysis.dart';
+import 'analysis_times.dart';
 import 'annotated_photo.dart';
 import 'share_photo.dart';
 import 'star_table.dart';
@@ -10,11 +11,17 @@ import 'style.dart';
 class ResultScreen extends StatefulWidget {
   final Uint8List photo;
   final Analysis? analysis;
+  final bool analysing;
   final VoidCallback back;
   final VoidCallback newPhoto;
 
   const ResultScreen(
-      {super.key, required this.photo, required this.analysis, required this.back, required this.newPhoto});
+      {super.key,
+      required this.photo,
+      required this.analysis,
+      required this.analysing,
+      required this.back,
+      required this.newPhoto});
 
   @override
   State<ResultScreen> createState() => _ResultScreenState();
@@ -61,6 +68,13 @@ class _ResultScreenState extends State<ResultScreen> {
                     ? Image.memory(widget.photo)
                     : RepaintBoundary(key: _photoKey, child: AnnotatedPhoto(analysis)),
               ),
+              if (widget.analysing) ...[
+                const SizedBox(height: 16),
+                const LinearProgressIndicator(),
+                const SizedBox(height: 8),
+                const Text('Recherche des constellations...',
+                    textAlign: TextAlign.center, style: TextStyle(color: softText)),
+              ],
               if (analysis != null) ...[
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
@@ -68,7 +82,8 @@ class _ResultScreenState extends State<ResultScreen> {
                   icon: const Icon(Icons.share_outlined),
                   label: const Text('Partager'),
                 ),
-                PhotoStars(analysis),
+                if (analysis.stars.isNotEmpty) PhotoStars(analysis),
+                if (analysis.durations.isNotEmpty) AnalysisTimes(analysis.durations),
               ],
               const SizedBox(height: 16),
               FilledButton.icon(
