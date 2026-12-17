@@ -13,6 +13,22 @@
     { name: 'Taurus', nickname: 'the Bull' },
     { name: 'Leo', nickname: 'the Lion' },
   ];
+
+  const screens = [
+    { image: '/screens/home.jpg', text: 'Pick a photo of the night sky' },
+    { image: '/screens/result.jpg', text: 'The constellation is drawn and every star gets its name' },
+    { image: '/screens/star.jpg', text: 'Tap a star to open its card' },
+  ];
+
+  const tips = [
+    { title: 'The whole constellation', text: 'Frame one of the 12 constellations in full. Half a constellation is not enough.' },
+    { title: 'The main lens', text: 'Use the ×1 lens of the phone. With the zoom or the ultra wide lens, the constellations are too big or too small.' },
+    { title: 'A still phone', text: 'Put the phone on a tripod or lean it on something, so that the stars stay sharp points.' },
+    { title: 'No lights in the frame', text: 'Street lights and lit windows can be taken for stars. A clear sky works best, a cloud is enough to hide a constellation.' },
+    { title: 'The original photo', text: 'Pick the photo itself, not a copy sent through a messaging app, which compresses it.' },
+  ];
+
+  let split = $state(50);
 </script>
 
 <header>
@@ -47,6 +63,25 @@
     </li>
   </ol>
 
+  <h2>The app</h2>
+  <ul class="screens">
+    {#each screens as screen}
+      <li>
+        <img src={screen.image} alt={screen.text} />
+        <p class="soft">{screen.text}</p>
+      </li>
+    {/each}
+  </ul>
+
+  <h2>Before and after</h2>
+  <p class="soft">Slide over the photo to see what the app adds to it.</p>
+  <div class="compare">
+    <img src="/compare/after.jpg" alt="The photo with the Big Dipper drawn and its stars named" />
+    <img class="before" src="/compare/before.jpg" alt="The photo as it was taken" style:clip-path="inset(0 {100 - split}% 0 0)" />
+    <div class="split" style:left="{split}%"></div>
+    <input type="range" min="0" max="100" bind:value={split} aria-label="Before and after" />
+  </div>
+
   <h2>The 12 constellations it knows</h2>
   <p class="soft">
     The AI was trained to find these constellations, all visible from France. As soon as it finds
@@ -60,7 +95,22 @@
       </li>
     {/each}
   </ul>
+
+  <h2>Tips for a good photo</h2>
+  <ul class="tips">
+    {#each tips as tip}
+      <li>
+        <strong>{tip.title}</strong>
+        <p class="soft">{tip.text}</p>
+      </li>
+    {/each}
+  </ul>
 </main>
+
+<footer>
+  <p class="soft">Made by Mikail, Hugo, Kylian and Gatien, for a student project (SAE 501).</p>
+  <a href="https://github.com/constellia-app/constellia">The code on GitHub</a>
+</footer>
 
 <style>
   header {
@@ -83,7 +133,8 @@
     border-radius: 24px;
   }
 
-  .steps {
+  .steps,
+  .tips {
     list-style: none;
     padding: 0;
     display: grid;
@@ -91,14 +142,91 @@
     gap: 12px;
   }
 
-  .steps li {
+  .steps li,
+  .tips li {
     background: var(--night-light);
     border-radius: 24px;
     padding: 20px;
   }
 
-  .steps p {
+  .steps p,
+  .tips p {
     margin: 6px 0 0;
+  }
+
+  .screens {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 240px));
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .screens img {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    border: 6px solid var(--night-light);
+    border-radius: 28px;
+  }
+
+  .screens p {
+    margin: 10px 4px 0;
+    text-align: center;
+  }
+
+  footer {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+    border-top: 1px solid var(--night-light);
+  }
+
+  footer p {
+    margin: 0 0 6px;
+  }
+
+  footer a {
+    color: white;
+  }
+
+  .compare {
+    position: relative;
+    max-width: 420px;
+    margin: 0 auto;
+    border-radius: 24px;
+    overflow: hidden;
+  }
+
+  .compare img {
+    display: block;
+    width: 100%;
+  }
+
+  .compare .before {
+    position: absolute;
+    inset: 0;
+  }
+
+  .split {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: white;
+    pointer-events: none;
+  }
+
+  .compare input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
   }
 
   .constellations {
