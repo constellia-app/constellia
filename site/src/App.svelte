@@ -27,6 +27,8 @@
     { title: 'No lights in the frame', text: 'Street lights and lit windows can be taken for stars. A clear sky works best, a cloud is enough to hide a constellation.' },
     { title: 'The original photo', text: 'Pick the photo itself, not a copy sent through a messaging app, which compresses it.' },
   ];
+
+  let split = $state(50);
 </script>
 
 <header>
@@ -70,6 +72,15 @@
       </li>
     {/each}
   </ul>
+
+  <h2>Before and after</h2>
+  <p class="soft">Slide over the photo to see what the app adds to it.</p>
+  <div class="compare">
+    <img src="/compare/after.jpg" alt="The photo with the Big Dipper drawn and its stars named" />
+    <img class="before" src="/compare/before.jpg" alt="The photo as it was taken" style:clip-path="inset(0 {100 - split}% 0 0)" />
+    <div class="split" style:left="{split}%"></div>
+    <input type="range" min="0" max="100" bind:value={split} aria-label="Before and after" />
+  </div>
 
   <h2>The 12 constellations it knows</h2>
   <p class="soft">
@@ -158,6 +169,44 @@
   .screens p {
     margin: 10px 4px 0;
     text-align: center;
+  }
+
+  .compare {
+    position: relative;
+    max-width: 420px;
+    margin: 0 auto;
+    border-radius: 24px;
+    overflow: hidden;
+  }
+
+  .compare img {
+    display: block;
+    width: 100%;
+  }
+
+  .compare .before {
+    position: absolute;
+    inset: 0;
+  }
+
+  .split {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: white;
+    pointer-events: none;
+  }
+
+  .compare input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
   }
 
   .constellations {
