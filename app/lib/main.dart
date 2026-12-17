@@ -32,8 +32,8 @@ class _ConstelliaAppState extends State<ConstelliaApp> {
   Analysis? _analysis;
   bool _analysing = false;
 
-  Future<void> _pickPhoto() async {
-    final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+  Future<void> _pickPhoto(ImageSource source) async {
+    final picked = await ImagePicker().pickImage(source: source);
     if (picked == null) {
       return;
     }
@@ -95,7 +95,11 @@ class _ConstelliaAppState extends State<ConstelliaApp> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: maxWidth),
             child: photo == null
-                ? HomeScreen(pickPhoto: _pickPhoto, showExample: _showExample)
+                ? HomeScreen(
+                    takePhoto: () => _pickPhoto(ImageSource.camera),
+                    pickPhoto: () => _pickPhoto(ImageSource.gallery),
+                    showExample: _showExample,
+                  )
                 : ResultScreen(
                     photo: photo,
                     analysis: _analysis,
@@ -104,7 +108,7 @@ class _ConstelliaAppState extends State<ConstelliaApp> {
                       _photo = null;
                       _analysing = false;
                     }),
-                    newPhoto: _pickPhoto,
+                    newPhoto: () => _pickPhoto(ImageSource.gallery),
                   ),
           ),
         ),
