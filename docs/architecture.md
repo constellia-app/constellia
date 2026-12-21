@@ -1,56 +1,55 @@
 # Architecture
 
-Constellia has three parts. Python tools prepare the data and train the model on a computer,
-the Flutter app recognises the sky on the phone, and the Svelte website presents the project.
+Constellia a trois parties. Des outils en Python préparent les données et entraînent le modèle
+sur un ordinateur, l'application Flutter reconnaît le ciel sur le téléphone, et le site en Svelte
+présente le projet.
 
 ```mermaid
 flowchart LR
-    subgraph computer["Computer (Python)"]
-        catalog["catalog/<br>Hipparcos stars"]
-        mapping["mapping/<br>12 constellation drawings"]
-        dataset["dataset/<br>20,000 generated sky maps"]
+    subgraph computer["Ordinateur (Python)"]
+        catalog["catalog/<br>étoiles d'Hipparcos"]
+        mapping["mapping/<br>dessins de 12 constellations"]
+        dataset["dataset/<br>20 000 cartes du ciel générées"]
         training["training/<br>YOLO11n, Google Colab"]
-        identification["identification/<br>names every star"]
+        identification["identification/<br>nomme chaque étoile"]
         catalog --> dataset
         mapping --> dataset
         dataset --> training
         catalog --> identification
         mapping --> identification
     end
-    subgraph phone["Phone (Flutter)"]
-        app["app/<br>photo, recognition, result"]
+    subgraph phone["Téléphone (Flutter)"]
+        app["app/<br>photo, reconnaissance, résultat"]
     end
-    site["site/<br>website (Svelte)"]
+    site["site/<br>site web (Svelte)"]
     training -- "best.tflite" --> app
     catalog -- "stars.csv" --> app
     mapping -- "constellations.json" --> app
 ```
 
-## Recognition on the phone
+## La reconnaissance sur le téléphone
 
-Everything runs on the phone, without network.
+Tout se passe sur le téléphone, sans réseau.
 
 ```mermaid
 flowchart TD
-    photo["Photo<br>from the gallery"] --> detection["Star detection<br>photo reduced to 1024 px"]
-    detection --> starmap["Star map<br>one white point per star, 640 x 640"]
-    starmap --> yolo["YOLO11n, TensorFlow Lite<br>a box and a score per constellation"]
-    yolo --> fit["Fitting the drawing<br>in the box, on the detected stars"]
-    fit --> orientation["Camera orientation<br>focal length and rotation"]
-    orientation --> naming["Naming<br>every catalogue star that falls on the photo"]
-    naming --> result["Result screen<br>lines, names, table of the stars"]
+    photo["Photo<br>de la galerie"] --> detection["Détection des étoiles<br>photo réduite à 1024 px"]
+    detection --> starmap["Carte des étoiles<br>un point blanc par étoile, 640 x 640"]
+    starmap --> yolo["YOLO11n, TensorFlow Lite<br>un cadre et un score par constellation"]
+    yolo --> fit["Calage du dessin<br>dans le cadre, sur les étoiles détectées"]
+    fit --> orientation["Orientation de l'appareil<br>focale et rotation"]
+    orientation --> naming["Nommage<br>chaque étoile du catalogue qui tombe sur la photo"]
+    naming --> result["Écran du résultat<br>lignes, noms, tableau des étoiles"]
 ```
 
-## Why these choices
+## Pourquoi ces choix
 
-- **YOLO sees a star map, not the photo.** We do not have thousands of annotated photos of the
-  sky, but we can draw thousands of maps from the catalogue, with the exact box of each
-  constellation. A real photo is turned into the same kind of map, so YOLO sees the same kind of
-  image when training and on the phone.
-- **Geometry after YOLO.** YOLO only gives a box. Fitting the drawing of the constellation on the
-  stars of the photo gives the orientation of the camera, then the name of every star, and it
-  rejects the boxes where the stars do not fall on the drawing.
-- **TensorFlow Lite on the phone.** The model weighs 10.6 MB and runs without network.
-- **Flutter.** One code for Android and for the browser, where the website shows an example.
-- **The slow steps run outside the interface thread** (Dart isolates), so the app stays fluid
-  during an analysis.
+- **YOLO voit une carte des étoiles, pas la photo.** Nous n'avons pas des milliers de photos du
+  ciel annotées, mais nous pouvons dessiner des milliers de cartes à partir du catalogue, avec le
+  cadre exact de chaque constellation. Une vraie photo est transformée en carte du même genre,
+  donc YOLO voit le même type d'image à l'entraînement et sur le téléphone.
+- **La géométrie après YOLO.** YOLO donne seulement un cadre. Caler le dessin de la constellation
+  sur les étoiles de la photo donne l'orientation de l'appareil, puis le nom de chaque étoile, et
+  écarte les cadres où les étoiles ne tombent pas sur le dessin.
+- **TensorFlow Lite sur le téléphone.** Le modèle pèse 10,6 Mo et fonctionne sans réseau.
+- **Flutter.** Un seul code pour Android et pour le navigateur.
