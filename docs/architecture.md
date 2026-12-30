@@ -1,8 +1,8 @@
 # Architecture
 
-Constellia a trois parties. Des outils en Python préparent les données et entraînent le modèle
-sur un ordinateur, l'application Flutter reconnaît le ciel sur le téléphone, et le site en Svelte
-présente le projet.
+Constellia a quatre parties. Des outils en Python préparent les données et entraînent le modèle
+sur un ordinateur, l'application Flutter reconnaît le ciel sur le téléphone, le serveur en Go
+garde les observations partagées dans MongoDB, et le site en Svelte présente le projet.
 
 ```mermaid
 flowchart LR
@@ -22,9 +22,11 @@ flowchart LR
         app["app/<br>photo, reconnaissance, résultat"]
     end
     site["site/<br>site web (Svelte)"]
+    server["server/<br>observations partagées (Go, MongoDB)"]
     training -- "best.tflite" --> app
     catalog -- "stars.csv" --> app
     mapping -- "constellations.json" --> app
+    app -- "observations" --> server
 ```
 
 ## La reconnaissance sur le téléphone
@@ -53,3 +55,6 @@ flowchart TD
   écarte les cadres où les étoiles ne tombent pas sur le dessin.
 - **TensorFlow Lite sur le téléphone.** Le modèle pèse 10,6 Mo et fonctionne sans réseau.
 - **Flutter.** Un seul code pour Android et pour le navigateur.
+- **MongoDB pour les observations.** Une observation est un seul document (auteur, date,
+  constellations, photo), sans liens avec d'autres tables. Une base NoSQL suffit, et elle accepte
+  un champ de plus sans rien changer aux anciennes observations.

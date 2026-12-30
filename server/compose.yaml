@@ -1,0 +1,19 @@
+services:
+  mongo:
+    image: mongo:8.0
+    ports:
+      - "27017:27017"
+    volumes:
+      - observations:/data/db
+  server:
+    build: .
+    environment:
+      MONGODB_URI: mongodb://mongo:27017
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mongo
+    restart: on-failure # MongoDB can take a few seconds to start
+
+volumes:
+  observations:
