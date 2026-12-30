@@ -35,12 +35,26 @@ l'identification nomme 7 étoiles sur chaque photo (`identification/identify.py`
 générés, l'identification répond dans 161 cas, et 95 % des étoiles sont bien nommées quand elle
 répond (`identification/test_identification.py`).
 
+## Ajouter une constellation sans réentraîner
+
+YOLO ne connaît que 12 constellations, mais l'application peut en placer d'autres sur la photo.
+Quand YOLO trouve une constellation qu'il connaît, la géométrie donne l'orientation de l'appareil,
+et avec elle la place de chaque constellation de `app/assets/constellations.json` sur la photo.
+Ajouter une constellation, c'est donc seulement ajouter son dessin.
+
+1. Ajouter ses lignes, entre deux numéros Hipparcos, dans `EXTRA_FIGURES` de
+   `mapping/constellations.py` (pas dans `FIGURES`, qui donne les classes de YOLO).
+2. Lancer `python mapping/export_constellations.py`. Le fichier de l'application est réécrit, et
+   la nouvelle constellation n'a pas de classe YOLO (`"yolo_class": null`).
+3. Ajouter son nom en français dans `app/lib/constellation_names.dart`.
+
+Le Bouvier et le Dauphin sont ajoutés de cette façon.
+
 ## Les limites
 
-- **12 constellations seulement**, celles sur lesquelles YOLO a été entraîné. Un nouveau dessin
-  peut être ajouté dans `app/assets/constellations.json` sans réentraîner, mais YOLO ne le
-  cherchera pas. La géométrie le dessine seulement quand une autre constellation a donné
-  l'orientation de l'appareil.
+- **12 constellations cherchées par YOLO**, celles sur lesquelles il a été entraîné. Une
+  constellation ajoutée sans réentraîner, comme le Bouvier, est dessinée seulement quand une de
+  ces 12 est aussi sur la photo et donne l'orientation de l'appareil.
 - **Des cartes générées seulement.** Le modèle n'a jamais vu de vraie photo pendant son
   entraînement. Il peut voir une constellation dans des points qui ne sont pas des étoiles, comme
   une rangée de lampadaires. La géométrie rejette alors le cadre, parce que les étoiles ne
