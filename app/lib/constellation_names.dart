@@ -11,6 +11,8 @@ const frenchNames = {
   'Perseus': 'Persée',
   'Taurus': 'Taureau',
   'Leo': 'Lion',
+  'Bootes': 'Bouvier',
+  'Delphinus': 'Dauphin',
 };
 
 String frenchName(String constellation) => frenchNames[constellation] ?? constellation;
