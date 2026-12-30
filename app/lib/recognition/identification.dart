@@ -4,8 +4,13 @@ import 'sky_data.dart';
 
 const boxMargin = 0.15;
 const drawingTolerance = 0.05; // a star falls on a point within 5 % of the size of the drawing
+const namingTolerancePx = 5.0;
 const focalRange = 0.3;
 const focalTries = 31;
+const candidatesPerPoint = 2;
+const refinements = 3;
+const maxErrorDeg = 0.35;
+const minNamed = 4;
 const squarings = 30;
 
 class Vector {
@@ -64,10 +69,19 @@ class Orientation {
   const Orientation(this.focal, this.rotation, this.errorDeg);
 }
 
+class Identification {
+  final Drawing drawing;
+  final Orientation orientation;
+  final List<SkyStar?> names;
+
+  const Identification(this.drawing, this.orientation, this.names);
+}
+
 class Identifier {
   final SkyData sky;
+  final List<Vector> directions;
 
-  Identifier(this.sky);
+  Identifier(this.sky) : directions = [for (final star in sky.stars) Vector.star(star)];
 
   List<Complex> flatDrawing(List<int> hips) {
     final stars = [for (final hip in hips) Vector.star(sky.byHip[hip]!)];
@@ -148,6 +162,58 @@ class Identifier {
       }
     }
     return best!;
+  }
+
+  List<SkyStar?> nameAll(List<Point<double>> points, int width, int height, Orientation orientation) {
+    final names = List<SkyStar?>.filled(points.length, null);
+    var tried = 0;
+    // the catalogue starts with the brightest stars, so a point gets the brightest star near it
+    for (var i = 0; i < sky.stars.length && tried < candidatesPerPoint * points.length; i++) {
+      final placed = place(i, orientation, width, height);
+      if (placed == null) continue;
+      tried++;
+      var closest = 0;
+      var distance = double.infinity;
+      for (var p = 0; p < points.length; p++) {
+        final d = placed.distanceTo(points[p]);
+        if (d < distance) {
+          distance = d;
+          closest = p;
+        }
+      }
+      if (distance < namingTolerancePx && names[closest] == null) {
+        names[closest] = sky.stars[i];
+      }
+    }
+    return names;
+  }
+
+  Point<double>? place(int index, Orientation orientation, int width, int height) {
+    final camera = orientation.rotation.apply(directions[index]);
+    if (camera.z <= 0) return null;
+    final x = width / 2 + orientation.focal * camera.x / camera.z;
+    final y = height / 2 + orientation.focal * camera.y / camera.z;
+    if (x < 0 || x >= width || y < 0 || y >= height) return null;
+    return Point(x, y);
+  }
+
+  Identification? identify(List<Point<double>> points, int width, int height, Rectangle<double> box, Drawing drawing) {
+    final fitted = fitDrawing(points, box, drawing);
+    if (fitted.isEmpty) return null;
+    // we orient with the stars of the drawing, name everything, then start again with all the named stars
+    var pairs = [for (final MapEntry(key: hip, value: i) in fitted.entries) (i, sky.byHip[hip]!)];
+    var focal = firstFocal(points, pairs);
+    late Orientation orientation;
+    late List<SkyStar?> names;
+    for (var r = 0; r < refinements; r++) {
+      orientation = orient(points, width, height, pairs, focal);
+      focal = orientation.focal;
+      names = nameAll(points, width, height, orientation);
+      pairs = [for (var i = 0; i < names.length; i++) if (names[i] != null) (i, names[i]!)];
+      if (pairs.length < minNamed) return null;
+    }
+    if (orientation.errorDeg > maxErrorDeg) return null;
+    return Identification(drawing, orientation, names);
   }
 }
 
