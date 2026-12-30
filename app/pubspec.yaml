@@ -26,6 +26,8 @@ flutter:
     - assets/images/
     - assets/example/
     - assets/best.tflite
+    - assets/stars.csv
+    - assets/constellations.json
 
 flutter_launcher_icons:
   android: true
