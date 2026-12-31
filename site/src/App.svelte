@@ -1,4 +1,6 @@
 <script>
+  const base = import.meta.env.BASE_URL;
+
   const constellations = [
     { name: 'Ursa Major', nickname: 'the Great Bear' },
     { name: 'Ursa Minor', nickname: 'the Little Bear' },
@@ -15,9 +17,9 @@
   ];
 
   const screens = [
-    { image: '/screens/home.jpg', text: 'Pick a photo of the night sky' },
-    { image: '/screens/result.jpg', text: 'The constellation is drawn and every star gets its name' },
-    { image: '/screens/star.jpg', text: 'Tap a star to open its card' },
+    { image: `${base}screens/home.jpg`, text: 'Pick a photo of the night sky' },
+    { image: `${base}screens/result.jpg`, text: 'The constellation is drawn and every star gets its name' },
+    { image: `${base}screens/star.jpg`, text: 'Tap a star to open its card' },
   ];
 
   const tips = [
@@ -32,11 +34,11 @@
 </script>
 
 <header>
-  <img class="logo" src="/logo.png" alt="Constellia" />
+  <img class="logo" src="{base}logo.png" alt="Constellia" />
 </header>
 
 <main>
-  <img class="banner" src="/banniere.jpg" alt="The Big Dipper in the night sky, with its lines" />
+  <img class="banner" src="{base}banniere.jpg" alt="The Big Dipper in the night sky, with its lines" />
 
   <h1>Recognize the stars in a photo of the sky</h1>
   <p class="soft">
@@ -76,8 +78,8 @@
   <h2>Before and after</h2>
   <p class="soft">Slide over the photo to see what the app adds to it.</p>
   <div class="compare">
-    <img src="/compare/after.jpg" alt="The photo with the Big Dipper drawn and its stars named" />
-    <img class="before" src="/compare/before.jpg" alt="The photo as it was taken" style:clip-path="inset(0 {100 - split}% 0 0)" />
+    <img src="{base}compare/after.jpg" alt="The photo with the Big Dipper drawn and its stars named" />
+    <img class="before" src="{base}compare/before.jpg" alt="The photo as it was taken" style:clip-path="inset(0 {100 - split}% 0 0)" />
     <div class="split" style:left="{split}%"></div>
     <input type="range" min="0" max="100" bind:value={split} aria-label="Before and after" />
   </div>
