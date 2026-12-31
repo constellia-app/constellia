@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'analysis.dart';
+import 'history/history.dart';
 import 'home_screen.dart';
 import 'recognition/recognizer.dart';
 import 'result_screen.dart';
@@ -28,6 +29,7 @@ class ConstelliaApp extends StatefulWidget {
 
 class _ConstelliaAppState extends State<ConstelliaApp> {
   final Future<Recognizer?> _recognizer = Recognizer.load().catchError((_) => null);
+  final Future<History> _history = History.open();
   Uint8List? _photo;
   Analysis? _analysis;
   bool _analysing = false;
@@ -61,12 +63,21 @@ class _ConstelliaAppState extends State<ConstelliaApp> {
         return;
       }
       setState(() => _analysis = analysis);
+      await _keep(analysis);
     } catch (_) {
       _tell("Impossible d'analyser cette photo.");
     } finally {
       if (mounted && _photo == photo) {
         setState(() => _analysing = false);
       }
+    }
+  }
+
+  Future<void> _keep(Analysis analysis) async {
+    try {
+      await (await _history).add(analysis);
+    } catch (_) {
+      _tell("Cette analyse n'a pas pu être gardée dans l'historique.");
     }
   }
 

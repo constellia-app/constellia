@@ -53,6 +53,24 @@ class Analysis {
   const Analysis(this.photo, this.width, this.height, this.constellations, this.confirmed,
       this.stars, this.computed, this.lines, {this.labels = const [], this.durations = const {}});
 
+  Map<String, dynamic> toJson() {
+    List star(NamedStar s) => [s.position.x, s.position.y, s.hip, s.name, s.constellation, s.magnitude];
+
+    return {
+      'width': width,
+      'height': height,
+      'constellations': [
+        for (final c in constellations)
+          {'name': c.name, 'confidence': c.confidence, 'box': [c.box.left, c.box.top, c.box.right, c.box.bottom]},
+      ],
+      'confirmed': confirmed.toList(),
+      'stars': [for (final s in stars) star(s)],
+      'computed': [for (final s in computed) star(s)],
+      'lines': [for (final l in lines) [l.start.x, l.start.y, l.end.x, l.end.y, l.seen]],
+      'labels': [for (final l in labels) [l.name, l.position.x, l.position.y]],
+    };
+  }
+
   factory Analysis.fromJson(Map<String, dynamic> json, Uint8List photo) {
     Point<double> point(num x, num y) => Point(x.toDouble(), y.toDouble());
     NamedStar star(List values) => NamedStar(point(values[0], values[1]), values[2] as int,
