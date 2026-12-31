@@ -15,13 +15,16 @@ class NamingRequest {
   const NamingRequest(this.detection, this.boxes, this.sky);
 }
 
+const minShareOnPhoto = 0.5;
+
 class Naming {
   final Set<String> confirmed;
   final List<NamedStar> stars;
   final List<NamedStar> computed;
   final List<ConstellationLine> lines;
+  final List<ConstellationLabel> labels;
 
-  const Naming(this.confirmed, this.stars, this.computed, this.lines);
+  const Naming(this.confirmed, this.stars, this.computed, this.lines, this.labels);
 }
 
 NamedStar namedStar(Point<double> position, SkyStar star) =>
@@ -54,7 +57,7 @@ Naming nameStars(NamingRequest request) {
     }
   }
   if (best == null) {
-    return const Naming({}, [], [], []);
+    return const Naming({}, [], [], [], []);
   }
 
   final stars = <NamedStar>[];
@@ -68,26 +71,46 @@ Naming nameStars(NamingRequest request) {
   }
   final seen = positions.keys.toSet();
   final index = {for (var i = 0; i < sky.stars.length; i++) sky.stars[i].hip: i};
+  final orientation = best.orientation;
+  Point<double>? onPhoto(int hip) {
+    final i = index[hip];
+    return i == null ? null : identifier.place(i, orientation, detection.width, detection.height);
+  }
+
+  final boxed = {for (final box in request.boxes) sky.byYoloClass(box.yoloClass)?.name};
   final computed = <NamedStar>[];
   final lines = <ConstellationLine>[];
-  for (final drawing in sky.drawings.where((drawing) => confirmed.contains(drawing.name))) {
+  final labels = <ConstellationLabel>[];
+  for (final drawing in sky.drawings) {
+    final placed = <int, Point<double>>{};
     for (final hip in drawing.hips) {
-      if (positions.containsKey(hip) || !index.containsKey(hip)) {
-        continue;
-      }
-      final position = identifier.place(index[hip]!, best.orientation, detection.width, detection.height);
+      final position = positions[hip] ?? onPhoto(hip);
       if (position != null) {
+        placed[hip] = position;
+      }
+    }
+    final needed = max(2, (drawing.hips.length * minShareOnPhoto).ceil());
+    if (!confirmed.contains(drawing.name) && placed.length < needed) {
+      continue;
+    }
+    for (final MapEntry(key: hip, value: position) in placed.entries) {
+      if (!positions.containsKey(hip)) {
         positions[hip] = position;
         computed.add(namedStar(position, sky.byHip[hip]!));
       }
     }
     for (final (a, b) in drawing.lines) {
-      final start = positions[a];
-      final end = positions[b];
+      final start = placed[a];
+      final end = placed[b];
       if (start != null && end != null) {
         lines.add(ConstellationLine(start, end, seen.contains(a) && seen.contains(b)));
       }
     }
+    if (!boxed.contains(drawing.name)) {
+      final left = placed.values.map((point) => point.x).reduce(min);
+      final top = placed.values.map((point) => point.y).reduce(min);
+      labels.add(ConstellationLabel(drawing.name, Point(left, top)));
+    }
   }
-  return Naming(confirmed, stars, computed, lines);
+  return Naming(confirmed, stars, computed, lines, labels);
 }

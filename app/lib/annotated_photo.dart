@@ -43,6 +43,15 @@ class AnnotatedPhoto extends StatelessWidget {
                     top: constellation.box.top * scale - labelHeight,
                     child: Text(frenchName(constellation.name).toUpperCase(), style: constellationNameStyle),
                   ),
+              for (final label in analysis.labels)
+                Positioned(
+                  left: label.position.x * scale,
+                  top: max(0.0, label.position.y * scale - labelHeight),
+                  child: Opacity(
+                    opacity: computedOpacity,
+                    child: Text(frenchName(label.name).toUpperCase(), style: constellationNameStyle),
+                  ),
+                ),
             ],
           ),
         );

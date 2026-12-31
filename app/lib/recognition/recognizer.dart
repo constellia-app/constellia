@@ -60,6 +60,7 @@ class Recognizer {
       naming.stars,
       naming.computed,
       naming.lines,
+      labels: naming.labels,
       durations: durations,
     );
   }
