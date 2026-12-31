@@ -17,6 +17,8 @@
 Constellia is a mobile application that identifies the constellations present in
 a photograph of the night sky.
 
+The website: [constellia.org](https://constellia.org) ([how it is published](docs/site.md)).
+
 ## How it works
 
 The photo is turned into a map of its stars, a YOLO model finds the constellations on the map,
