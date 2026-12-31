@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -8,6 +9,7 @@ import 'analysis.dart';
 import 'history/history.dart';
 import 'history_screen.dart';
 import 'home_screen.dart';
+import 'live_screen.dart';
 import 'recognition/recognizer.dart';
 import 'result_screen.dart';
 import 'style.dart';
@@ -85,6 +87,10 @@ class _ConstelliaAppState extends State<ConstelliaApp> {
     }
   }
 
+  Future<void> _openLiveMode() async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const LiveScreen()));
+  }
+
   void _tell(String message) {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
@@ -159,6 +165,7 @@ class _ConstelliaAppState extends State<ConstelliaApp> {
                         pickPhoto: () => _pickPhoto(ImageSource.gallery),
                         showExample: _showExample,
                         showHistory: _showHistory,
+                        liveMode: kIsWeb ? null : _openLiveMode,
                       ),
           ),
         ),
