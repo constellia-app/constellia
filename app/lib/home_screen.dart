@@ -9,8 +9,14 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback? takePhoto;
   final VoidCallback? pickPhoto;
   final VoidCallback? showExample;
+  final VoidCallback? showHistory;
 
-  const HomeScreen({super.key, required this.takePhoto, required this.pickPhoto, required this.showExample});
+  const HomeScreen(
+      {super.key,
+      required this.takePhoto,
+      required this.pickPhoto,
+      required this.showExample,
+      required this.showHistory});
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +47,17 @@ class HomeScreen extends StatelessWidget {
                 label: const Text('Choisir une photo'),
               ),
               const SizedBox(height: 4),
-              TextButton(onPressed: showExample, child: const Text('Voir un exemple')),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton(onPressed: showExample, child: const Text('Voir un exemple')),
+                  TextButton.icon(
+                    onPressed: showHistory,
+                    icon: const Icon(Icons.history),
+                    label: const Text('Historique'),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
