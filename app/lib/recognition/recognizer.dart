@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../analysis.dart';
+import 'camera_frame.dart';
 import 'model.dart' if (dart.library.js_interop) 'model_web.dart';
 import 'sky_data.dart';
 import 'star_detection.dart';
@@ -31,13 +32,21 @@ class Recognizer {
 
   Future<Analysis> analyse(Uint8List photo) async {
     final clock = Stopwatch()..start();
+    return _recognise(photo, await compute(detectStars, photo), clock);
+  }
+
+  Future<Analysis> analyseFrame(CameraFrame frame) async {
+    final clock = Stopwatch()..start();
+    return _recognise(Uint8List(0), await compute(detectFrame, frame), clock);
+  }
+
+  Future<Analysis> _recognise(Uint8List photo, Detection detection, Stopwatch clock) async {
     final durations = <String, int>{};
     void stepDone(String step) {
       durations[step] = clock.elapsedMilliseconds;
       clock.reset();
     }
 
-    final detection = await compute(detectStars, photo);
     stepDone('detection');
     final map = mapFromDetection(detection);
     stepDone('map');
