@@ -2,10 +2,17 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'analysis.dart';
+import 'annotated_photo.dart';
+import 'constellation_names.dart';
+import 'recognition/camera_frame.dart';
+import 'recognition/recognizer.dart';
 import 'style.dart';
 
 class LiveScreen extends StatefulWidget {
-  const LiveScreen({super.key});
+  final Recognizer recognizer;
+
+  const LiveScreen({super.key, required this.recognizer});
 
   @override
   State<LiveScreen> createState() => _LiveScreenState();
@@ -15,6 +22,9 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
   CameraController? _camera;
   String? _error;
   bool _paused = false;
+  int _rotation = 0;
+  Analysis? _last;
+  bool _busy = false;
   double _exposure = 0;
   double _minExposure = 0;
   double _maxExposure = 0;
@@ -31,7 +41,10 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     SystemChrome.setPreferredOrientations(DeviceOrientation.values);
-    _camera?.dispose();
+    final camera = _camera;
+    if (camera != null) {
+      _release(camera);
+    }
     super.dispose();
   }
 
@@ -41,7 +54,7 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
     if (state == AppLifecycleState.inactive && camera != null) {
       _paused = true;
       setState(() => _camera = null);
-      camera.dispose();
+      _release(camera);
     } else if (state == AppLifecycleState.resumed && _paused) {
       _paused = false;
       _open();
@@ -52,7 +65,9 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
     try {
       final cameras = await availableCameras();
       if (cameras.isEmpty) {
-        setState(() => _error = "Ce téléphone n'a pas de caméra.");
+        if (mounted) {
+          setState(() => _error = "Ce téléphone n'a pas de caméra.");
+        }
         return;
       }
       final back = cameras.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => cameras.first);
@@ -62,6 +77,7 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
       await camera.setFlashMode(FlashMode.off);
       _minExposure = await camera.getMinExposureOffset();
       _maxExposure = await camera.getMaxExposureOffset();
+      _rotation = back.sensorOrientation;
       if (!mounted) {
         await camera.dispose();
         return;
@@ -70,6 +86,7 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
         _camera = camera;
         _error = null;
       });
+      await camera.startImageStream(_analyse);
     } catch (e) {
       final denied = e is CameraException && e.code.startsWith('CameraAccessDenied');
       if (mounted) {
@@ -78,6 +95,47 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
             : 'La caméra ne peut pas être ouverte.');
       }
     }
+  }
+
+  Future<void> _release(CameraController camera) async {
+    if (camera.value.isStreamingImages) {
+      await camera.stopImageStream();
+    }
+    await camera.dispose();
+  }
+
+  Future<void> _analyse(CameraImage image) async {
+    if (_busy) {
+      return;
+    }
+    _busy = true;
+    try {
+      final plane = image.planes.first;
+      final frame =
+          CameraFrame(Uint8List.fromList(plane.bytes), image.width, image.height, plane.bytesPerRow, _rotation);
+      final analysis = await widget.recognizer.analyseFrame(frame);
+      if (mounted) {
+        setState(() => _last = analysis);
+      }
+    } catch (_) {
+      _last = null;
+    } finally {
+      _busy = false;
+    }
+  }
+
+  String _status() {
+    final analysis = _last;
+    if (_error != null) {
+      return _error!;
+    }
+    if (analysis == null) {
+      return "Vise le ciel : les constellations trouvées s'affichent en direct.";
+    }
+    if (analysis.confirmed.isEmpty) {
+      return 'Aucune constellation reconnue pour le moment.';
+    }
+    return [for (final name in analysis.confirmed) frenchName(name)].join(' · ');
   }
 
   Future<void> _setExposure(double value) async {
@@ -95,7 +153,7 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
           children: [
             Center(
               child: camera != null && camera.value.isInitialized
-                  ? CameraPreview(camera)
+                  ? CameraPreview(camera, child: _overlay())
                   : Padding(
                       padding: const EdgeInsets.all(32),
                       child: Text(_error ?? 'Ouverture de la caméra…',
@@ -105,11 +163,26 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
             Positioned(
               top: 8,
               left: 8,
-              child: IconButton(
-                onPressed: () => Navigator.of(context).pop(),
-                style: IconButton.styleFrom(backgroundColor: darkBlue.withValues(alpha: 0.75)),
-                icon: const Icon(Icons.close),
-                tooltip: 'Fermer',
+              right: 8,
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: IconButton.styleFrom(backgroundColor: darkBlue.withValues(alpha: 0.75)),
+                    icon: const Icon(Icons.close),
+                    tooltip: 'Fermer',
+                  ),
+                  const SizedBox(width: 8),
+                  if (camera != null)
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        decoration: BoxDecoration(
+                            color: darkBlue.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(16)),
+                        child: Text(_status(), maxLines: 2, style: const TextStyle(fontSize: 13)),
+                      ),
+                    ),
+                ],
               ),
             ),
             if (camera != null && _maxExposure > _minExposure)
@@ -117,6 +190,16 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
           ],
         ),
       ),
+    );
+  }
+
+  Widget? _overlay() {
+    final analysis = _last;
+    if (analysis == null) {
+      return null;
+    }
+    return LayoutBuilder(
+      builder: (context, size) => Stack(children: analysisLayer(analysis, size.maxWidth / analysis.width)),
     );
   }
 
