@@ -61,47 +61,6 @@ flowchart TD
 
 ## Cas d'utilisation
 
-Ce que l'on peut faire avec l'application. Les cas en pointillés sont prévus pour la version
-finale, en janvier.
+Ce que l'utilisateur peut faire avec l'application.
 
-```mermaid
-flowchart LR
-    observer(("Observateur"))
-    subgraph app["Application Constellia"]
-        take(["Prendre une photo du ciel"])
-        pick(["Choisir une photo de la galerie"])
-        example(["Voir un exemple"])
-        live(["Viser le ciel en direct"])
-        recognize(["Reconnaître les constellations"])
-        name(["Nommer les étoiles"])
-        card(["Ouvrir la fiche d'une étoile"])
-        share(["Partager la photo annotée"])
-        history(["Revoir ses observations"])
-        publish(["Publier une observation"])
-        community(["Voir les observations des autres"])
-        account(["Créer un compte et se connecter"])
-    end
-    server(("Serveur Constellia"))
-
-    observer --- take
-    observer --- pick
-    observer --- example
-    observer --- live
-    observer --- history
-    observer --- community
-    observer --- account
-    take -. "«include»" .-> recognize
-    pick -. "«include»" .-> recognize
-    live -. "«include»" .-> recognize
-    recognize -. "«include»" .-> name
-    card -. "«extend»" .-> name
-    share -. "«extend»" .-> recognize
-    publish -. "«extend»" .-> recognize
-    publish -. "«include»" .-> account
-    publish --- server
-    community --- server
-    account --- server
-
-    classDef planned stroke-dasharray: 5 5
-    class live,history,publish,community,account planned
-```
+![Diagramme de cas d'utilisation](assets/use-cases.svg)
