@@ -52,6 +52,10 @@ class History {
     return Analysis.fromJson(json as Map<String, dynamic>, photo);
   }
 
+  Future<void> delete(HistoryEntry entry) async {
+    await _folderOf(entry).delete(recursive: true);
+  }
+
   ImageProvider thumbnail(HistoryEntry entry, int width) =>
       ResizeImage(FileImage(File('${_folderOf(entry).path}/photo')), width: width);
 }

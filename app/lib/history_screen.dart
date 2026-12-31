@@ -47,6 +47,32 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
+  Future<void> _delete(HistoryEntry entry) async {
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Supprimer cette analyse\u00a0?'),
+        content: const Text("La photo et ses étoiles nommées seront effacées de l'historique."),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Supprimer')),
+        ],
+      ),
+    );
+    if (sure != true) {
+      return;
+    }
+    try {
+      await widget.history.delete(entry);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text("Cette analyse n'a pas pu être supprimée.")));
+      }
+    }
+    await _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final entries = _entries;
@@ -80,8 +106,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
               padding: const EdgeInsets.all(12),
               itemCount: entries.length,
               separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (context, i) =>
-                  HistoryTile(entries[i], widget.history, onTap: () => widget.open(entries[i])),
+              itemBuilder: (context, i) => HistoryTile(
+                entries[i],
+                widget.history,
+                onTap: () => widget.open(entries[i]),
+                onDelete: () => _delete(entries[i]),
+              ),
             ),
           },
         ),
@@ -94,8 +124,9 @@ class HistoryTile extends StatelessWidget {
   final HistoryEntry entry;
   final History history;
   final VoidCallback onTap;
+  final VoidCallback onDelete;
 
-  const HistoryTile(this.entry, this.history, {super.key, required this.onTap});
+  const HistoryTile(this.entry, this.history, {super.key, required this.onTap, required this.onDelete});
 
   @override
   Widget build(BuildContext context) {
@@ -128,6 +159,12 @@ class HistoryTile extends StatelessWidget {
                   Text(formatDate(entry.date), style: const TextStyle(color: softText, fontSize: 12)),
                 ],
               ),
+            ),
+            IconButton(
+              onPressed: onDelete,
+              tooltip: 'Supprimer',
+              color: softText,
+              icon: const Icon(Icons.delete_outline),
             ),
           ],
         ),

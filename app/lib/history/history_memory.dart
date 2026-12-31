@@ -26,5 +26,11 @@ class History {
   Future<Analysis> analysis(HistoryEntry entry) async =>
       Analysis.fromJson(jsonDecode(_analyses[entry.id]!) as Map<String, dynamic>, _photos[entry.id]!);
 
+  Future<void> delete(HistoryEntry entry) async {
+    _entries.remove(entry.id);
+    _photos.remove(entry.id);
+    _analyses.remove(entry.id);
+  }
+
   ImageProvider thumbnail(HistoryEntry entry, int width) => ResizeImage(MemoryImage(_photos[entry.id]!), width: width);
 }
