@@ -58,3 +58,50 @@ flowchart TD
 - **MongoDB pour les observations.** Une observation est un seul document (auteur, date,
   constellations, photo), sans liens avec d'autres tables. Une base NoSQL suffit, et elle accepte
   un champ de plus sans rien changer aux anciennes observations.
+
+## Cas d'utilisation
+
+Ce que l'on peut faire avec l'application. Les cas en pointillés sont prévus pour la version
+finale, en janvier.
+
+```mermaid
+flowchart LR
+    observer(("Observateur"))
+    subgraph app["Application Constellia"]
+        take(["Prendre une photo du ciel"])
+        pick(["Choisir une photo de la galerie"])
+        example(["Voir un exemple"])
+        live(["Viser le ciel en direct"])
+        recognize(["Reconnaître les constellations"])
+        name(["Nommer les étoiles"])
+        card(["Ouvrir la fiche d'une étoile"])
+        share(["Partager la photo annotée"])
+        history(["Revoir ses observations"])
+        publish(["Publier une observation"])
+        community(["Voir les observations des autres"])
+        account(["Créer un compte et se connecter"])
+    end
+    server(("Serveur Constellia"))
+
+    observer --- take
+    observer --- pick
+    observer --- example
+    observer --- live
+    observer --- history
+    observer --- community
+    observer --- account
+    take -. "«include»" .-> recognize
+    pick -. "«include»" .-> recognize
+    live -. "«include»" .-> recognize
+    recognize -. "«include»" .-> name
+    card -. "«extend»" .-> name
+    share -. "«extend»" .-> recognize
+    publish -. "«extend»" .-> recognize
+    publish -. "«include»" .-> account
+    publish --- server
+    community --- server
+    account --- server
+
+    classDef planned stroke-dasharray: 5 5
+    class live,history,publish,community,account planned
+```
