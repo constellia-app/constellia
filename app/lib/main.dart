@@ -93,8 +93,13 @@ class _ConstelliaAppState extends State<ConstelliaApp> {
       _tell("La reconnaissance marche seulement dans l'application du téléphone.");
       return;
     }
-    if (mounted) {
-      await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LiveScreen(recognizer: recognizer)));
+    if (!mounted) {
+      return;
+    }
+    final route = MaterialPageRoute<Uint8List>(builder: (_) => LiveScreen(recognizer: recognizer));
+    final photo = await Navigator.of(context).push(route);
+    if (photo != null) {
+      await _openPhoto(photo);
     }
   }
 

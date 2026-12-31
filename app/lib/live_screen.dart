@@ -25,6 +25,7 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
   int _rotation = 0;
   Analysis? _last;
   bool _busy = false;
+  bool _takingPhoto = false;
   double _exposure = 0;
   double _minExposure = 0;
   double _maxExposure = 0;
@@ -105,7 +106,7 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _analyse(CameraImage image) async {
-    if (_busy) {
+    if (_busy || _takingPhoto) {
       return;
     }
     _busy = true;
@@ -136,6 +137,30 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
       return 'Aucune constellation reconnue pour le moment.';
     }
     return [for (final name in analysis.confirmed) frenchName(name)].join(' · ');
+  }
+
+  Future<void> _takePhoto() async {
+    final camera = _camera;
+    if (camera == null || _takingPhoto) {
+      return;
+    }
+    setState(() => _takingPhoto = true);
+    try {
+      if (camera.value.isStreamingImages) {
+        await camera.stopImageStream();
+      }
+      final photo = await camera.takePicture();
+      final bytes = await photo.readAsBytes();
+      if (mounted) {
+        Navigator.of(context).pop(bytes);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _takingPhoto = false);
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('La photo a échoué.')));
+        await camera.startImageStream(_analyse);
+      }
+    }
   }
 
   Future<void> _setExposure(double value) async {
@@ -185,8 +210,7 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
                 ],
               ),
             ),
-            if (camera != null && _maxExposure > _minExposure)
-              Positioned(left: 16, right: 16, bottom: 16, child: _controls()),
+            if (camera != null) Positioned(left: 16, right: 16, bottom: 16, child: _controls()),
           ],
         ),
       ),
@@ -205,18 +229,29 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
 
   Widget _controls() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
       decoration: BoxDecoration(color: darkBlue.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(24)),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.brightness_6_outlined, size: 20, color: softText),
-          Expanded(
-            child: Slider(
-              value: _exposure.clamp(_minExposure, _maxExposure),
-              min: _minExposure,
-              max: _maxExposure,
-              onChanged: _setExposure,
+          if (_maxExposure > _minExposure)
+            Row(
+              children: [
+                const Icon(Icons.brightness_6_outlined, size: 20, color: softText),
+                Expanded(
+                  child: Slider(
+                    value: _exposure.clamp(_minExposure, _maxExposure),
+                    min: _minExposure,
+                    max: _maxExposure,
+                    onChanged: _setExposure,
+                  ),
+                ),
+              ],
             ),
+          FilledButton.icon(
+            onPressed: _takingPhoto ? null : _takePhoto,
+            icon: const Icon(Icons.camera_alt_outlined),
+            label: Text(_takingPhoto ? 'Photo…' : 'Prendre la photo'),
           ),
         ],
       ),
