@@ -10,19 +10,25 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback? pickPhoto;
   final VoidCallback? showExample;
   final VoidCallback? showHistory;
+  final VoidCallback? liveMode;
 
   const HomeScreen(
       {super.key,
       required this.takePhoto,
       required this.pickPhoto,
       required this.showExample,
-      required this.showHistory});
+      required this.showHistory,
+      this.liveMode});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Expanded(child: Align(alignment: Alignment.bottomCenter, child: bannerImage())),
+        Expanded(
+          child: ClipRect(
+            child: OverflowBox(maxHeight: double.infinity, alignment: Alignment.bottomCenter, child: bannerImage()),
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(28, 8, 28, 36),
           child: Column(
@@ -40,6 +46,14 @@ class HomeScreen extends StatelessWidget {
                 icon: const Icon(Icons.photo_camera_outlined),
                 label: const Text('Prendre une photo'),
               ),
+              if (liveMode != null) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: liveMode,
+                  icon: const Icon(Icons.videocam_outlined),
+                  label: const Text('Mode direct'),
+                ),
+              ],
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: pickPhoto,

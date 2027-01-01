@@ -24,34 +24,12 @@ class AnnotatedPhoto extends StatelessWidget {
       aspectRatio: analysis.width / analysis.height,
       child: LayoutBuilder(builder: (context, size) {
         final scale = size.maxWidth / analysis.width;
-        final photo = Rect.fromLTWH(0, 0, analysis.width.toDouble(), analysis.height.toDouble());
         return GestureDetector(
           onTapUp: (details) => _openClosestStar(context, details.localPosition, scale),
           child: Stack(
             children: [
               Positioned.fill(child: Image.memory(analysis.photo, fit: BoxFit.fill)),
-              Positioned.fill(child: CustomPaint(painter: LinesPainter(analysis.lines, scale))),
-              for (final star in analysis.computed) PlacedStar(star, scale, opacity: computedOpacity),
-              for (final star in analysis.stars) PlacedStar(star, scale),
-              for (final constellation in analysis.constellations)
-                if (!analysis.confirmed.contains(constellation.name))
-                  ConstellationBox(constellation, constellation.box.intersect(photo), scale),
-              for (final constellation in analysis.constellations)
-                if (analysis.confirmed.contains(constellation.name))
-                  Positioned(
-                    left: constellation.box.left * scale,
-                    top: constellation.box.top * scale - labelHeight,
-                    child: Text(frenchName(constellation.name).toUpperCase(), style: constellationNameStyle),
-                  ),
-              for (final label in analysis.labels)
-                Positioned(
-                  left: label.position.x * scale,
-                  top: max(0.0, label.position.y * scale - labelHeight),
-                  child: Opacity(
-                    opacity: computedOpacity,
-                    child: Text(frenchName(label.name).toUpperCase(), style: constellationNameStyle),
-                  ),
-                ),
+              ...analysisLayer(analysis, scale),
             ],
           ),
         );
@@ -73,6 +51,34 @@ class AnnotatedPhoto extends StatelessWidget {
       openStarCard(context, closest, seen: analysis.stars.contains(closest));
     }
   }
+}
+
+List<Widget> analysisLayer(Analysis analysis, double scale) {
+  final photo = Rect.fromLTWH(0, 0, analysis.width.toDouble(), analysis.height.toDouble());
+  return [
+    Positioned.fill(child: CustomPaint(painter: LinesPainter(analysis.lines, scale))),
+    for (final star in analysis.computed) PlacedStar(star, scale, opacity: computedOpacity),
+    for (final star in analysis.stars) PlacedStar(star, scale),
+    for (final constellation in analysis.constellations)
+      if (!analysis.confirmed.contains(constellation.name))
+        ConstellationBox(constellation, constellation.box.intersect(photo), scale),
+    for (final constellation in analysis.constellations)
+      if (analysis.confirmed.contains(constellation.name))
+        Positioned(
+          left: constellation.box.left * scale,
+          top: constellation.box.top * scale - labelHeight,
+          child: Text(frenchName(constellation.name).toUpperCase(), style: constellationNameStyle),
+        ),
+    for (final label in analysis.labels)
+      Positioned(
+        left: label.position.x * scale,
+        top: max(0.0, label.position.y * scale - labelHeight),
+        child: Opacity(
+          opacity: computedOpacity,
+          child: Text(frenchName(label.name).toUpperCase(), style: constellationNameStyle),
+        ),
+      ),
+  ];
 }
 
 class ConstellationBox extends StatelessWidget {
