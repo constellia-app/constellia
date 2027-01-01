@@ -58,3 +58,9 @@ flowchart TD
 - **MongoDB pour les observations.** Une observation est un seul document (auteur, date,
   constellations, photo), sans liens avec d'autres tables. Une base NoSQL suffit, et elle accepte
   un champ de plus sans rien changer aux anciennes observations.
+
+## Cas d'utilisation
+
+Ce que l'utilisateur peut faire avec l'application.
+
+![Diagramme de cas d'utilisation](assets/use-cases.svg)
