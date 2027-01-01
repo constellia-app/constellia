@@ -31,6 +31,13 @@ class FoundConstellation {
   const FoundConstellation(this.name, this.confidence, this.box);
 }
 
+class ConstellationLabel {
+  final String name;
+  final Point<double> position;
+
+  const ConstellationLabel(this.name, this.position);
+}
+
 class Analysis {
   final Uint8List photo;
   final int width;
@@ -40,10 +47,11 @@ class Analysis {
   final List<NamedStar> stars;
   final List<NamedStar> computed;
   final List<ConstellationLine> lines;
+  final List<ConstellationLabel> labels;
   final Map<String, int> durations;
 
   const Analysis(this.photo, this.width, this.height, this.constellations, this.confirmed,
-      this.stars, this.computed, this.lines, {this.durations = const {}});
+      this.stars, this.computed, this.lines, {this.labels = const [], this.durations = const {}});
 
   factory Analysis.fromJson(Map<String, dynamic> json, Uint8List photo) {
     Point<double> point(num x, num y) => Point(x.toDouble(), y.toDouble());
@@ -66,6 +74,10 @@ class Analysis {
       [
         for (final l in json['lines'] as List)
           ConstellationLine(point(l[0], l[1]), point(l[2], l[3]), l[4] as bool),
+      ],
+      labels: [
+        for (final l in json['labels'] as List? ?? const [])
+          ConstellationLabel(l[0] as String, point(l[1], l[2])),
       ],
     );
   }

@@ -2,38 +2,31 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import '../analysis.dart';
 import 'model.dart' if (dart.library.js_interop) 'model_web.dart';
+import 'sky_data.dart';
 import 'star_detection.dart';
 import 'star_map.dart';
+import 'star_naming.dart';
 import 'yolo.dart';
 
-const yoloClasses = [
-  'Ursa Major',
-  'Ursa Minor',
-  'Cassiopeia',
-  'Orion',
-  'Cygnus',
-  'Lyra',
-  'Aquila',
-  'Pegasus',
-  'Andromeda',
-  'Perseus',
-  'Taurus',
-  'Leo',
-];
+const starsFile = 'assets/stars.csv';
+const constellationsFile = 'assets/constellations.json';
 
 class Recognizer {
   final ConstellationModel model;
+  final SkyData sky;
 
-  const Recognizer(this.model);
+  const Recognizer(this.model, this.sky);
 
   static Future<Recognizer?> load() async {
     if (!modelAvailable) {
       return null;
     }
-    return Recognizer(await ConstellationModel.load());
+    final sky = SkyData.parse(await rootBundle.loadString(starsFile), await rootBundle.loadString(constellationsFile));
+    return Recognizer(await ConstellationModel.load(), sky);
   }
 
   Future<Analysis> analyse(Uint8List photo) async {
@@ -48,8 +41,11 @@ class Recognizer {
     stepDone('detection');
     final map = mapFromDetection(detection);
     stepDone('map');
-    final boxes = readOutput(await model.run(modelInput(map)), yoloClasses.length);
+    final classes = sky.drawings.where((drawing) => drawing.yoloClass != null).length;
+    final boxes = readOutput(await model.run(modelInput(map)), classes);
     stepDone('yolo');
+    final naming = await compute(nameStars, NamingRequest(detection, boxes, sky));
+    stepDone('identification');
     final scale = MapScale(detection.width, detection.height);
     return Analysis(
       photo,
@@ -57,12 +53,14 @@ class Recognizer {
       detection.height,
       [
         for (final box in boxes)
-          FoundConstellation(yoloClasses[box.yoloClass], box.confidence, toRect(scale.toPhoto(box.box))),
+          if (sky.byYoloClass(box.yoloClass) case final drawing?)
+            FoundConstellation(drawing.name, box.confidence, toRect(scale.toPhoto(box.box))),
       ],
-      const <String>{},
-      const [],
-      const [],
-      const [],
+      naming.confirmed,
+      naming.stars,
+      naming.computed,
+      naming.lines,
+      labels: naming.labels,
       durations: durations,
     );
   }

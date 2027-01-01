@@ -6,6 +6,7 @@ const stepNames = {
   'detection': 'Détection des étoiles',
   'map': 'Carte des étoiles',
   'yolo': 'Recherche des constellations',
+  'identification': 'Nom des étoiles',
 };
 
 class AnalysisTimes extends StatelessWidget {
