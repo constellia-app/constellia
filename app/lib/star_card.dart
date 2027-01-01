@@ -32,6 +32,8 @@ class StarCard extends StatelessWidget {
           children: [
             Text(frenchName(star.constellation).toUpperCase(),
                 style: constellationNameStyle.copyWith(color: lineBlue, shadows: [])),
+            if (frenchName(star.constellation) != star.constellation)
+              Text(star.constellation, style: const TextStyle(color: softText, fontStyle: FontStyle.italic)),
             const SizedBox(height: 6),
             Text(star.name, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w600)),
             const SizedBox(height: 20),
